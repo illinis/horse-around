@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#89dbfa">
+  <title>horse-around</title>
+  <link rel="icon" href="hoof.svg">
+  <link rel="preload" href="fonts/luckiest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15M12 4l8 8-8 8"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M16 9q3 3 0 6m3-10q6 7 0 14"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="small" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6M9 21v-6H3"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="bots" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="4"/><path d="M8 13v2m8-2v2M12 7V3m-2 0h4"/></symbol>
+    <symbol id="group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20q0-6 7-6t7 6zm14-16q7 4 0 8m3 3q3 2 3 5h-2"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m14 7 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0m-1 1-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0" transform="rotate(-90 12 12)"/></symbol>
+  </svg>
+  <canvas id="pasture" aria-hidden="true"></canvas>
+  <main id="title">
+    <section class="menu" aria-label="Main menu">
+      <h1 aria-label="horse-around"><canvas id="logo" aria-hidden="true"></canvas></h1>
+      <button class="action gold" id="create"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3L21 12 5 21Z"/></svg>Create match</button>
+      <button class="action" id="instructions"><span class="question">?</span>How to play</button>
+    </section>
+    <canvas id="mascot" aria-label="A bucktoothed horse galloping with its tongue out"></canvas>
+  </main>
+  <section id="track" hidden aria-label="Race">
+    <canvas id="runners"></canvas>
+    <button id="quit" class="icon" aria-label="Leave race" title="Leave race"><svg><use href="#close"/></svg></button>
+    <div id="tally"><span id="position"></span><span id="distance"></span><span id="time"></span></div>
+    <strong id="call"></strong>
+    <div id="keys">
+      <div class="pair"><span>Rear legs</span><button aria-label="Rear left">Q</button><button aria-label="Rear right">W</button></div>
+      <div id="tip">Alternate Q + P <br>and W + O</div>
+      <div class="pair"><span>Front legs</span><button aria-label="Front left">O</button><button aria-label="Front right">P</button></div>
+    </div>
+  </section>
+  <aside id="tools">
+    <button class="icon" id="sound" aria-label="Mute sound" title="Mute sound"><svg><use href="#speaker"/></svg></button>
+    <button class="icon" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#full"/></svg></button>
+  </aside>
+  <dialog id="modal" aria-labelledby="heading">
+    <button class="icon" id="back" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="heading"></h2>
+    <section id="help" hidden>
+      <p>First horse to 100 m wins!</p>
+      <div class="demo"><canvas id="practice" width="640" height="410"></canvas></div>
+      <p>Hold a key or button to lift a leg. Release to push off.</p>
+      <div id="chords"><kbd>Q</kbd> + <kbd>P</kbd> <span>then</span> <kbd>W</kbd> + <kbd>O</kbd></div>
+      <p>Switch pairs about twice a second. Lift too many legs and you’ll eat dirt.</p>
+      <button class="action gold" id="got-it">Got it!</button>
+    </section>
+    <section id="setup" hidden>
+      <div id="picker" role="group" aria-label="Choose a horse"></div>
+      <label for="name">Your name</label>
+      <input id="name" maxlength="16" autocomplete="off" placeholder="Biscuit">
+      <div id="new-game">
+        <button class="action gold" id="solo"><svg><use href="#bots"/></svg>Race bots</button>
+        <button class="action" id="friends"><svg><use href="#group"/></svg>Host a lobby</button>
+        <button class="text" id="enter-code">Join with a code</button>
+      </div>
+      <div id="join-game" hidden>
+        <label for="code">Lobby code</label>
+        <input id="code" maxlength="5" spellcheck="false" autocomplete="off" placeholder="ABCDE">
+        <button class="action gold" id="join">Join lobby<svg><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <section id="room" hidden>
+      <div id="invite"><strong id="room-code"></strong><button class="action gold" id="share"><svg><use href="#link"/></svg><span>Copy link</span></button></div>
+      <input id="url" readonly hidden aria-label="Lobby link">
+      <ol id="seats"></ol>
+      <p id="waiting"></p>
+      <button id="ready" class="action gold"></button>
+      <button class="text" id="leave">Leave lobby</button>
+    </section>
+    <section id="connecting" hidden>
+      <p>Getting the horses together…</p>
+    </section>
+    <section id="results" hidden>
+      <ol id="ranks"></ol>
+      <button id="again" class="action gold">Race again</button>
+      <p id="rematch-note" hidden>Waiting for the host to play again…</p>
+      <button id="home" class="text">Main menu</button>
+    </section>
+    <section id="exit" hidden>
+      <p id="exit-message"></p>
+      <button id="resume" class="action gold">Keep racing</button>
+      <button id="abandon" class="text">Leave race</button>
+    </section>
+    <p id="error" role="alert" hidden></p>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
