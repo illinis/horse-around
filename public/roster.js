@@ -1,4 +1,4 @@
-// Human riders can pick the first four coats. Larger fields use the whole stable.
+// The picker, bot roster and multiplayer protocol share these stable indices.
 export const coats = [
   ['Biscuit', '#db793a','#ac4a27','#552b27','#ffa955'],
   ['Noodle', '#bca1f5','#8664bc','#43305e','#d9c5ff'],
@@ -17,6 +17,12 @@ export const coats = [
   ['Goose', '#fff4cf','#cfac82','#93573a','#ffffff'],
   ['Pepper', '#645466','#403349','#251d30','#9b8a9a']
 ].map(([name,base,shade,hair,light])=>({name,base,shade,hair,light}))
+
+export function displayName(player) {
+  const horse = coats[player.color].name
+  const name = player.name?.trim()
+  return player.autoName === true || player.bot || !name ? horse : `${name} (${horse})`
+}
 
 export function fillRoster(players,count) {
   const roster = players.slice()

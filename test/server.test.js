@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import test from 'node:test';
 import { createGameServer } from '../server.js';
+import { displayName } from '../public/roster.js';
 
 async function fixture(t) {
   // Drive race time explicitly. All messages still cross a real HTTP connection.
@@ -60,6 +61,32 @@ test('assets are compressed, revalidated and confined to public/', async t => {
   assert.equal(again.status, 304);
   assert.equal((await fetch(url + '/server.js')).status, 404);
   assert.equal((await fetch(url + '/%2e%2e%2fserver.js')).status, 404);
+});
+
+test('typed names include the horse, while bots and unnamed players use only the horse', () => {
+  assert.equal(displayName({ color: 0, name: 'Alex' }), 'Alex (Biscuit)');
+  assert.equal(displayName({ color: 0, name: 'Biscuit', autoName: false }), 'Biscuit (Biscuit)');
+  assert.equal(displayName({ color: 1, name: 'Biscuit', autoName: true }), 'Noodle');
+  assert.equal(displayName({ color: 2, name: 'Butter', bot: true }), 'Butter');
+  assert.equal(displayName({ color: 3, name: '  ' }), 'Pickle');
+  assert.equal(displayName({ color: 15 }), 'Pepper');
+});
+
+test('duplicate coat choices use the assigned horse while preserving typed names', async t => {
+  const { post, watch } = await fixture(t);
+  const host = await post('create', { name: 'Biscuit', color: 0, autoName: false });
+  const next = await watch(host);
+  const guest = await post('join', { code: host.code, color: 0, name: 'Alex' });
+  const other = await post('join', { code: host.code, color: 0, name: 'Biscuit', autoName: true });
+  const { players } = await next(s => s.players.length === 3);
+  assert.deepEqual(players.map(p => p.name), ['Biscuit', 'Alex', 'Butter']);
+  assert.equal(players[2].autoName, true);
+  assert.deepEqual(players.map(displayName), ['Biscuit (Biscuit)', 'Alex (Noodle)', 'Butter']);
+  await post('ready', { ...guest, ready: true });
+  await post('ready', { ...other, ready: true });
+  await post('start', host);
+  const countdown = await next(s => s.phase === 'countdown');
+  assert.deepEqual(countdown.players.map(displayName), ['Biscuit (Biscuit)', 'Alex (Noodle)', 'Butter', 'Pickle']);
 });
 
 test('default settings, unique colors, guest permissions, host migration and room cleanup', async t => {

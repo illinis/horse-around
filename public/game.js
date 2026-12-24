@@ -1,5 +1,6 @@
 import { fit, drawTitle } from './title.js'
-import { coats, fillRoster } from './roster.js'
+import { coats, displayName, fillRoster } from './roster.js'
+import { hatNames } from './hats.js'
 import { Scene } from './mesh.js'
 import { titleWorld, portraits } from './world.js'
 import { createTutorial } from './tutorial.js'
@@ -141,18 +142,32 @@ document.onfullscreenchange = ()=>{
 }
 
 // Set up a solo match or an invitation.
+function player() {
+  const name = $('name').value.trim()
+  return {name:name || coats[color].name,color,autoName:!name}
+}
+function previewName() {
+  $('identity').textContent = displayName(player())
+}
+$('name').oninput = previewName
 function choose(index) {
   color = index
   for(const [i,btn] of [...$('picker').children].entries()) btn.setAttribute('aria-pressed',i===color)
   $('name').placeholder = coats[color].name
+  portrait($('chosen-horse'),color)
+  $('accessory').textContent = hatNames[color]
+  previewName()
 }
-for (const [i,coat] of coats.slice(0,4).entries()) {
+for (const [i,coat] of coats.entries()) {
   const btn = document.createElement('button')
   btn.setAttribute('aria-label',coat.name)
-  btn.title = coat.name
+  btn.title = coat.name+' · '+hatNames[i]
+  btn.style.setProperty('--coat',coat.light)
   const pic = document.createElement('canvas')
   portrait(pic,i)
-  btn.append(pic)
+  const caption = document.createElement('span')
+  caption.textContent = coat.name
+  btn.append(pic,caption)
   btn.onclick = ()=>{ choose(i); play('whinny') }
   $('picker').append(btn)
 }
@@ -161,9 +176,6 @@ function setup(join=false) {
   $('options').hidden = $('new-game').hidden = join
   $('join-game').hidden = !join
   show('setup',join?'Join lobby':'New match')
-}
-function player() {
-  return {name:$('name').value.trim() || coats[color].name,color}
 }
 function countHorses(value) {
   const count = Math.max(4,Math.min(16,Math.round(Number(value)||4)))
@@ -207,7 +219,7 @@ async function openRoom(join=false) {
   error()
   show('connecting','Connecting')
   try {
-    const rider = {...player(),autoName:!$('name').value.trim()}
+    const rider = player()
     if (!join) rider.settings=matchSettings()
     const connection = await connect(rider,code,next=>{
       if (attempt===request) updateRoom(next)
@@ -254,7 +266,7 @@ function row(list,index,detail,rank='') {
   const pic=document.createElement('canvas'), name=document.createElement('span'), note=document.createElement('small')
   portrait(pic,p.color)
   if(index===self) item.className='me'
-  name.textContent = p.name+(index===self?' (you)':'')
+  name.textContent = displayName(p)
   note.textContent = detail
   item.append(rank,pic,name,note)
   $(list).append(item)
@@ -271,6 +283,9 @@ function lobby() {
   const host = session.id===state.host, players=state.players
   const {difficulty,count}=state.settings
   $('summary').textContent='100 m race · '+difficulty+' · '+count+' horses'
+  const assigned = players[self].color
+  $('assigned').hidden = assigned===color
+  if (assigned!==color) $('assigned').textContent = coats[color].name+' was taken. You’re riding '+coats[assigned].name+'!'
   players.forEach((p,i)=>row('seats',i,p.id===state.host?'Host':p.ready?'Ready':'Waiting'))
   const open=count-players.length
   if(open>0) {
@@ -468,8 +483,8 @@ function dashboard(p,remaining) {
   $('item').classList.toggle('loaded',!!p.item)
   const label=p.item ? p.item[0].toUpperCase()+p.item.slice(1) : state.race.time<usedUntil?itemAction:'Item'
   if(itemText.textContent!==label) itemText.textContent=label
-  const warning=raceWarning(p,next,cue)
-  $('warning').hidden=!warning || fallen || finished || state.phase==='countdown'
+  const warning=state.phase==='countdown' ? displayName(state.players[self]) : raceWarning(p,next,cue)
+  $('warning').hidden=!warning || fallen || finished
   $('warning').classList.toggle('cue',!!cue)
   write('warning',warning)
   const held=masks[0]&15

@@ -73,7 +73,15 @@
             <span id="try-label" hidden></span>
             <span id="example-cue" hidden></span>
             <div id="example-progress" class="progress" aria-hidden="true" hidden></div>
-            <div id="item-labels" hidden><span>Pie</span><span>Bell</span><span>Carrot</span></div>
+          </div>
+          <div id="try-action" hidden>
+            <span id="try-feedback" role="status"></span>
+            <button id="practice-action"><span></span><kbd></kbd></button>
+          </div>
+          <div id="item-labels" hidden>
+            <button data-item="pie">Pie <kbd>E</kbd></button>
+            <button data-item="bell">Bell <kbd hidden>E</kbd></button>
+            <button data-item="carrot">Carrot <kbd hidden>E</kbd></button>
           </div>
           <div id="try-keys" hidden>
             <div class="pair"><span>Rear legs</span><button aria-label="Rear left" data-bit="1">Q</button><button aria-label="Rear right" data-bit="2">W</button></div>
@@ -98,29 +106,44 @@
     </section>
     <section id="setup" hidden>
       <div id="details">
+        <div id="picker" role="group" aria-label="Choose a horse"></div>
         <div id="rider">
-          <label for="name">Your name</label>
-          <input id="name" maxlength="16" autocomplete="off" placeholder="Biscuit">
-          <div id="picker" role="group" aria-label="Choose a horse"></div>
-        </div>
-        <div id="options">
-          <label for="mode">Game mode</label>
-          <select id="mode"><option value="race">100 m race</option></select>
-          <label for="count">Number of horses</label>
-          <div id="count-field">
-            <button id="fewer" aria-label="Fewer horses">−</button>
-            <input id="count" type="number" min="4" max="16" step="1" inputmode="numeric" value="4">
-            <button id="more" aria-label="More horses">+</button>
+          <div id="name-field">
+            <label for="name">Your name</label>
+            <input id="name" maxlength="16" autocomplete="off" placeholder="Biscuit">
           </div>
-          <fieldset>
-            <legend>Difficulty</legend>
-            <div class="modes">
-              <label><input type="radio" name="difficulty" value="easy" checked>Easy</label>
-              <label><input type="radio" name="difficulty" value="medium">Medium</label>
-              <label><input type="radio" name="difficulty" value="hard">Hard</label>
+          <div id="rider-preview">
+            <canvas id="chosen-horse" aria-hidden="true"></canvas>
+            <div><output id="identity" for="name"></output><small id="accessory"></small></div>
+          </div>
+          <div id="options">
+            <div>
+              <label for="mode">Game mode</label>
+              <select id="mode"><option value="race">100 m race</option></select>
             </div>
-          </fieldset>
-          <p id="description">Flat track. Find your rhythm.</p>
+            <div>
+              <label for="count">Number of horses</label>
+              <div id="count-field">
+                <button id="fewer" aria-label="Fewer horses">−</button>
+                <input id="count" type="number" min="4" max="16" step="1" inputmode="numeric" value="4">
+                <button id="more" aria-label="More horses">+</button>
+              </div>
+            </div>
+            <fieldset>
+              <legend>Difficulty</legend>
+              <div class="modes">
+                <label><input type="radio" name="difficulty" value="easy" checked>Easy</label>
+                <label><input type="radio" name="difficulty" value="medium">Medium</label>
+                <label><input type="radio" name="difficulty" value="hard">Hard</label>
+              </div>
+            </fieldset>
+            <p id="description">Flat track. Find your rhythm.</p>
+          </div>
+          <div id="join-game" hidden>
+            <label for="code">Lobby code</label>
+            <input id="code" maxlength="5" spellcheck="false" autocomplete="off" placeholder="ABCDE">
+            <button class="action gold" id="join">Join lobby<svg><use href="#arrow"/></svg></button>
+          </div>
         </div>
       </div>
       <div id="new-game">
@@ -128,16 +151,12 @@
         <button class="action" id="friends"><svg><use href="#group"/></svg>Host a lobby</button></div>
         <button class="text" id="enter-code">Join with a code</button>
       </div>
-      <div id="join-game" hidden>
-        <label for="code">Lobby code</label>
-        <input id="code" maxlength="5" spellcheck="false" autocomplete="off" placeholder="ABCDE">
-        <button class="action gold" id="join">Join lobby<svg><use href="#arrow"/></svg></button>
-      </div>
     </section>
     <section id="room" hidden>
       <div id="invite"><strong id="room-code"></strong><button class="action gold" id="share"><svg><use href="#link"/></svg><span>Copy link</span></button></div>
       <input id="url" readonly hidden aria-label="Lobby link">
       <p id="summary"></p>
+      <p id="assigned" hidden></p>
       <ol id="seats"></ol>
       <p id="waiting"></p>
       <button id="ready" class="action gold"></button>

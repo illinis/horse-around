@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createDemo, stepDemo, demoCue } from '../public/tutorial-demo.js'
+import { createDemo, stepDemo, tryItem } from '../public/tutorial-demo.js'
 import { actionCue, raceWarning } from '../public/hud.js'
 
 test('practice input lifts the selected hooves and pushes only after release',()=>{
@@ -38,26 +38,92 @@ test('the beat accelerates with clean switches and the balance lesson shows reco
   assert.ok(Math.abs(balance.horse.balance)<.1)
 })
 
-for(const [topic,prompts] of [
-  ['hurdle',['Jump now!','Jump!']],
-  ['runner',['Runner! Hold brake','Release brake']],
-  ['oil',['Oil! Brake to slide','Sliding! Release brake']],
-  ['box',['Carrot  ·  E','Carrot boost!']]
-]) {
-  test('the '+topic+' example shows the cues in order and crosses safely',()=>{
-    const demo=createDemo(topic,0)
-    const h=demo.horse
-    const seen=[]
-    let done=false
-    for(let i=0;i<600 && !done;i++) {
-      done=stepDemo(demo)
-      const action=actionCue(h,demo.race.course[h.next])
-      const text=demoCue(demo,action)
-      if (text===prompts[seen.length]) seen.push(text)
-      assert.equal(h.down,0)
+const JUMP=16, BRAKE=32, USE=64
+
+function attempt(topic,respond) {
+  const demo=createDemo(topic,0)
+  const h=demo.horse
+  let fell=false, jumped=false, slid=false, braked=false
+  for(let i=0;i<900;i++) {
+    const cue=actionCue(h,demo.race.course[h.next])
+    const done=stepDemo(demo,...respond(cue))
+    fell ||= h.down>0
+    jumped ||= h.jump>0
+    slid ||= h.slide>0
+    braked ||= h.braking
+    if(done) {
+      assert.equal(h.next,1)
+      assert.equal(h.braking,false)
+      return {fell,jumped,slid,braked}
     }
-    assert.deepEqual(seen,prompts)
-    assert.equal(h.next,1)
-    assert.ok(done)
+  }
+  assert.fail(topic+' attempt never looped')
+}
+
+for(const topic of ['hurdle','runner','oil']) {
+  test(topic+' requires player input and a retry can clear it by following the cue',()=>{
+    assert.deepEqual(attempt(topic,()=>[0]),{fell:true,jumped:false,slid:false,braked:false})
+    const result=attempt(topic,cue=>[cue==='jump' ? JUMP : cue==='brake' ? BRAKE : 0])
+    assert.deepEqual(result,{
+      fell:false, jumped:topic==='hurdle', slid:topic==='oil', braked:topic!=='hurdle'
+    })
   })
 }
+
+test('a jump tapped between frames still clears the hurdle',()=>{
+  const result=attempt('hurdle',cue=>[0,cue==='jump' ? JUMP : 0])
+  assert.ok(result.jumped)
+  assert.equal(result.fell,false)
+})
+
+test('releasing the brake too soon at the runner causes a fall',()=>{
+  let pressed=false
+  const result=attempt('runner',cue=>{
+    if(pressed || cue!=='brake') return [0]
+    pressed=true
+    return [BRAKE]
+  })
+  assert.ok(result.braked)
+  assert.ok(result.fell)
+})
+
+for(const [key,input,taps] of [['press',USE,0],['between-frame tap',0,USE]]) {
+  test('the crate keeps the carrot until an E '+key+' and then loops',()=>{
+    const demo=createDemo('box',0)
+    const h=demo.horse
+    for(let i=0;i<900;i++) {
+      assert.equal(stepDemo(demo),false)
+      assert.equal(h.effect,null)
+    }
+    assert.equal(h.next,1)
+    assert.equal(h.item,'carrot')
+    assert.equal(stepDemo(demo,input,taps),false)
+    assert.equal(h.item,null)
+    assert.equal(h.effect,'boost')
+    for(let i=0;i<900;i++) if(stepDemo(demo)) return
+    assert.fail('the crate attempt never looped after using the carrot')
+  })
+}
+
+test('trying another item resets the race and applies its effect to the right horse',()=>{
+  const demo=createDemo('items',0)
+  tryItem(demo,'pie')
+  const [rider,rival]=demo.race.horses
+  assert.equal(rider.item,null)
+  assert.equal(rival.effect,'splat')
+  assert.ok(rival.v<rider.v)
+
+  tryItem(demo,'bell')
+  const [ringer,target]=demo.race.horses
+  assert.equal(ringer.item,null)
+  assert.equal(target.effect,'dizzy')
+  assert.ok(Math.abs(target.balance)>0)
+
+  tryItem(demo,'carrot')
+  const [boosted,other]=demo.race.horses
+  assert.equal(boosted.item,null)
+  assert.equal(boosted.effect,'boost')
+  assert.ok(boosted.v>other.v)
+  assert.equal(other.effect,null)
+  assert.equal(other.balance,0)
+})

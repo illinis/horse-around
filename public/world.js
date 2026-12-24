@@ -78,13 +78,13 @@ export function titleWorld(scene,t) {
 
 export function portraits(scene,count) {
   // Read all portraits from a single frame, then reuse the tiles in every dialog.
-  const size=176, columns=4
+  const size=176, columns=4, span=2.033
   const tiles=document.createElement('canvas')
   tiles.width=tiles.height=columns*size
   scene.resize(tiles.width,tiles.height)
-  scene.camera([0,2.15,130],[0,2.15,0],columns*1.91,.5,.5,140,160)
+  scene.camera([0,2.37,130],[0,2.37,0],columns*span,.5,.5,140,160)
   for(let i=0;i<count;i++) {
-    scene.push((i%4-1.5)*1.91-.86,(1.5-Math.floor(i/4))*1.91,0,0,.73)
+    scene.push((i%4-1.5)*span-.69,(1.5-Math.floor(i/4))*span,0,0,.525)
     pony(scene,i,.5,null,false,false,true)
     scene.pop()
   }

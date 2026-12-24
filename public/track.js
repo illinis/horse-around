@@ -159,12 +159,18 @@ export function obstacles(scene,course,x,h,t,focus) {
   }
 }
 
-export function drawTrack(scene,players,horses,self,t,difficulty) {
+export function drawTrack(scene,players,horses,self,t,difficulty,closeUp=false) {
   const n=players.length, focus=horses[self].x
   const cx=lane(self,n), z=-focus, aspect=scene.width/scene.height
   const offset=Math.min(2.43,1+aspect*1.36)
   const span=aspect<.9?11.7:10.25
-  scene.camera([cx+offset,4.94,z+7.97],[cx,1.14,z],span,.5,aspect<.9?.50:.55,17,93)
+  if (closeUp) {
+    // Frame both horses for the item lesson as one pulls away.
+    const middle = -(horses[0].x+horses[1].x)/2
+    scene.camera([1.4,3.7,middle+10],[0,1.52,middle],6,.5,.61,17,93)
+  } else {
+    scene.camera([cx+offset,4.94,z+7.97],[cx,1.14,z],span,.5,aspect<.9?.50:.55,17,93)
+  }
   countryside(scene,n*LANE*.5,z)
   const course=courseFor(difficulty)
   for(let i=0;i<n;i++) {

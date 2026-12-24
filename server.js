@@ -180,7 +180,10 @@ export function createGameServer({ now = () => performance.now() } = {}) {
       id, name: Array.from(name.trim()).slice(0, 16).join(''),
       color: available.includes(color) ? color : available[0], ready: create,
     };
-    if (autoName === true) player.name = coats[player.color].name;
+    if (autoName === true) {
+      player.autoName = true;
+      player.name = coats[player.color].name;
+    }
     const member = { room, player, token, seq: -1 };
     if (create) room.host = id;
     room.members.push(member);

@@ -69,10 +69,6 @@ dialog p{line-height:1.26}
 label{text-align:left;margin-bottom:-.54em}
 input,select{width:100%;border:3px solid var(--ink);border-radius:.54em;padding:.46em .67em;background:#fffdf6;user-select:text;font-size:1.14em}
 input::placeholder{color:#91726c}
-#picker{display:flex;gap:4%;padding:.3em 0}
-#picker button{width:22%;aspect-ratio:1;border-radius:1em;box-shadow:0 2px var(--ink);background:#f1d6a8}
-#picker button[aria-pressed=true]{background:var(--gold);outline:3px solid #e38b18;outline-offset:3px}
-#picker canvas{width:96%}
 #code,#room-code{letter-spacing:.12em;text-transform:uppercase}
 #invite{display:flex;justify-content:space-between;align-items:center}
 #invite button,#url{font-size:.95em}
@@ -81,7 +77,8 @@ ol{list-style:none;padding:0;display:grid;gap:.4em}
 li{border-radius:.75em;display:flex;align-items:center;gap:.45em;background:#f4e5c5;min-height:3em;padding:0 .63em}
 li.me{background:#ffe691}
 li canvas{width:2.6em}
-li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;flex:1}
+li span{text-align:left;flex:1;min-width:0;overflow-wrap:anywhere;padding:.25em 0}
+li.me span:after{content:"You";font-size:.66em;text-transform:uppercase;background:var(--ink);color:var(--cream);border-radius:.4em;padding:.09em .35em;margin-left:.55em;vertical-align:middle}
 li small{color:#70473a}
 li.empty{border:2px dashed #d6b98b;background:none;color:#997668;justify-content:center}
 kbd{display:inline-grid;place-items:center;width:1.8em;height:1.8em;background:#fffef7;border:2px solid;border-radius:.44em;box-shadow:0 2px var(--ink);font:1.16em Lilita,sans-serif}
@@ -108,8 +105,6 @@ kbd{display:inline-grid;place-items:center;width:1.8em;height:1.8em;background:#
   dialog section,#new-game,#join-game{gap:.64em}
   #back{right:.45em;top:.45em;width:1.75em;height:1.75em}
   h2{font-size:1.78em}
-  #picker{padding:0;justify-content:center}
-  #picker button{width:18%}
   li{min-height:2.1em}
   li canvas{width:2em}
   ol{gap:.24em}
@@ -134,10 +129,31 @@ kbd{display:inline-grid;place-items:center;width:1.8em;height:1.8em;background:#
 }
 
 /* Match setup */
-dialog:has(#setup:not([hidden]) #options:not([hidden])){width:min(35em,calc(100% - 24px))}
-#details{display:flex;gap:1.55em}
-#rider,#options{display:flex;flex:1 1 0;flex-direction:column;gap:.85em;min-width:0}
-#options{flex-grow:1.23}
+dialog:has(#setup:not([hidden])){
+  width:min(40em,calc(100% - 24px));font-size:clamp(14px,min(2.54dvh,2.54vw),22px);
+  padding:1.1em 1.4em 1em;
+}
+#details{display:grid;grid-template-columns:1.15fr 1fr;gap:1.25em}
+#picker{display:grid;grid-template-columns:repeat(4,1fr);gap:.52em;align-self:center;width:100%}
+#picker button{
+  display:grid;justify-items:center;justify-content:stretch;grid-template-rows:1fr auto;
+  background:color-mix(in srgb,var(--coat) 50%,var(--cream));border-radius:.76em;
+  box-shadow:0 .14em var(--ink);border-width:2.5px;height:4.77em;gap:0;padding:.08em 0 .21em
+}
+#picker canvas{height:3.3em;max-width:100%;aspect-ratio:1;object-fit:contain;min-width:0}
+#picker span{font-size:.79em;line-height:1.1}
+#picker button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -.24em #efa327,0 .14em var(--ink);outline:2.5px solid #ed941d;outline-offset:2px}
+#picker button:focus-visible{outline:3px solid #1375cf;outline-offset:2px}
+#rider,#options{display:flex;flex-direction:column;justify-content:center;gap:.59em;min-width:0}
+#new-game{gap:.54em}
+#name,#count,#mode{padding-block:.34em}
+#name-field label,#options>div>label{display:block;margin:0 0 .29em}
+#rider-preview{display:flex;align-items:center;background:#ffe598;border-radius:.8em;gap:.62em;padding:.25em .64em;text-align:left}
+#chosen-horse{width:3.03em}
+#rider-preview div{min-width:0;overflow-wrap:anywhere}
+#accessory{display:block;color:#854322;margin-top:.13em}
+#setup:has(#join-game:not([hidden])) #rider-preview{flex-direction:column;text-align:center;padding:.58em}
+#setup:has(#join-game:not([hidden])) #chosen-horse{width:6.7em}
 select{cursor:pointer}
 #count-field{display:grid;grid-template-columns:2.75em 1fr 2.75em;gap:.42em}
 #count-field button{font-size:1.34em;background:var(--gold);--lip:#e79819;border-radius:.47em}
@@ -154,28 +170,77 @@ legend{text-align:left;padding:0 0 .34em}
 #description{font-size:.91em;text-align:left;line-height:1.08;min-height:2.16em;color:#794328;margin-top:-.29em}
 #modes{display:grid;grid-template-columns:1fr 1fr;gap:.67em}
 #modes button{font-size:1.21em}
-#setup:has(#options:not([hidden])) #picker{display:grid;grid-template-columns:repeat(2,1fr);gap:.69em}
-#setup:has(#options:not([hidden])) #picker button{width:100%}
 #ranks,#seats{max-height:42dvh;overflow:auto;padding-right:.15em}
 #ranks:has(li:nth-child(5)) li,#seats:has(li:nth-child(5)) li{font-size:.88em}
 #summary{background:#ffe9ac;padding:.4em;border-radius:.5em;text-transform:capitalize}
-@media(max-width:640px){
-  #details{flex-direction:column;gap:.68em}
-  #rider,#options{flex-basis:auto;gap:.72em}
-  #setup:has(#options:not([hidden])) #picker{display:flex;justify-content:space-between;gap:0}
-  #setup:has(#options:not([hidden])) #picker button{width:21%}
-  #modes{grid-template-columns:1fr;gap:.7em}
-  #modes button{font-size:1.18em}
+#assigned{color:#ad4423}
+@media(max-width:620px) and (orientation:portrait), (max-width:530px) {
+  dialog:has(#setup:not([hidden])){font-size:clamp(13px,min(4.35vw,2.01dvh),19px);padding:.74em .96em .85em}
+  #details{display:flex;flex-direction:column;gap:.57em}
+  #rider{display:contents}
+  #name-field,#rider-preview{order:-1}
+  #chosen-horse{display:none}
+  #rider-preview,#setup:has(#join-game:not([hidden])) #rider-preview{padding:.39em .64em;text-align:left}
+  #rider-preview div{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.25em}
+  #accessory{margin:0;white-space:nowrap;font-size:.82em}
+  #picker{gap:.44em}
+  #picker button{height:4.14em;border-width:2px}
+  #picker canvas{height:2.82em}
+  #options{display:grid;grid-template-columns:1fr 1fr;gap:.58em}
+  #options > div{min-width:0}
+  #options fieldset,#description{grid-column:1/-1}
+  #count-field{grid-template-columns:2.33em 1fr 2.33em;gap:.24em}
+  #count,#mode{font-size:1.02em;height:2.53em;padding:.25em}
+  #modes{gap:.48em}
+  #modes button{font-size:1.02em;height:2.74em;padding:0 .08em}
   #description{min-height:1em}
-  #setup{gap:.6em}
-  dialog:has(#setup:not([hidden])){font-size:clamp(15px,2.29dvh,19px)}
+  #setup,#new-game{gap:.54em;margin-top:.42em}
+  #new-game{margin:0}
 }
-@media(max-height:530px) and (min-width:641px){
-  #setup{font-size:.86em}
-  #modes button{font-size:1.26em}
-  #options,#rider{gap:.62em}
-  #description{min-height:1em}
-  #new-game{gap:.4em}
+@media(max-height:680px) and (max-width:530px){
+  #name-field{display:flex;align-items:center;gap:.68em}
+  #name-field label{margin:0;white-space:nowrap}
+  #name{min-width:0}
+  #picker button{height:3.52em;display:flex;justify-content:center;flex-direction:column;border-radius:.66em}
+  #picker canvas{height:2.21em}
+  #picker{gap:.39em}
+  #details{gap:.43em}
+  #options{gap:.42em}
+  #description{margin-top:0}
+  #setup,#new-game{gap:.36em}
+}
+@media(max-height:610px) and (max-width:530px){
+  #accessory{display:none}
+  #rider-preview{font-size:.9em}
+  #setup .modes label{padding:.38em .2em}
+  #enter-code{padding:.17em}
+}
+@media(max-height:540px) and (min-width:531px){
+  dialog:has(#setup:not([hidden])){font-size:clamp(12px,3.1dvh,16px);padding:.58em 1em;width:min(46em,calc(100% - 24px))}
+  #setup{gap:.56em;margin-top:.4em}
+  #rider,#options{gap:.43em}
+  #options{display:grid;grid-template-columns:1fr 1fr}
+  #options>div{min-width:0}
+  #count-field{grid-template-columns:2.25em 1fr 2.25em;gap:.23em}
+  #count,#mode{font-size:1em;padding:.34em;height:2.4em}
+  #options fieldset,#description{grid-column:1/-1}
+  #description{min-height:1em;margin:0}
+  #picker button{height:3.84em;display:flex;justify-content:center;gap:.03em;flex-direction:column;border-width:2px}
+  #picker canvas{height:2.51em}
+  #setup:has(#join-game:not([hidden])) #chosen-horse{width:4em}
+  #new-game{display:grid;grid-template-columns:3fr 1fr;gap:.5em}
+  #modes button{font-size:1.05em}
+}
+@media(max-height:350px) and (min-width:531px){
+  #name-field{display:flex;align-items:center;gap:.6em}
+  #name-field label{margin:0;white-space:nowrap}
+  #name{min-width:0}
+  #rider-preview{padding:.08em .4em}
+  #chosen-horse{width:2.5em}
+  #details{gap:.86em}
+  #rider,#options{gap:.33em}
+  #picker button{height:3.7em}
+  #picker canvas{height:2.3em}
 }
 /* Race dashboard */
 #speed{border-left:2px solid #dec18b}
@@ -185,7 +250,8 @@ legend{text-align:left;padding:0 0 .34em}
 .progress i.mine{width:21px;height:21px;z-index:2;box-shadow:0 0 0 3px var(--gold);border-width:3px}
 #call{top:39%;z-index:1}
 #warning{position:absolute;top:22%;left:50%;translate:-50% 0;font-size:clamp(17px,3.3dvh,36px);
-  background:var(--cream);padding:.32em .84em;border:3px solid;border-radius:.7em;box-shadow:0 3px var(--ink);white-space:nowrap}
+  background:var(--cream);padding:.32em .84em;border:3px solid;border-radius:.7em;box-shadow:0 3px var(--ink);
+  width:max-content;max-width:94vw;overflow-wrap:anywhere;text-align:center}
 #warning.cue{background:var(--gold)}
 #deck{position:absolute;bottom:max(2.7dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:.76em;
@@ -258,8 +324,9 @@ dialog:has(#help:not([hidden])){
   background:linear-gradient(#66ceff,#caefff 76%,#fff5c7);border-radius:1em
 }
 #stage{flex:1;position:relative}
+#stage.pick-item{cursor:pointer}
 #practice{position:absolute;inset:0;width:100%;height:100%}
-#example-cue,#try-label,#item-labels span,#lesson-level:not(:empty){
+#example-cue,#try-label,#lesson-level:not(:empty){
   display:block;font-size:.85em;padding:.22em .64em;white-space:pre;background:var(--cream);
   border:2px solid var(--ink);border-radius:.64em;box-shadow:0 2px var(--ink)
 }
@@ -269,9 +336,21 @@ dialog:has(#help:not([hidden])){
 #example-progress i{width:.62em;height:.62em}
 #example-progress .mine{width:.81em;height:.81em;box-shadow:0 0 0 2px var(--gold);border-width:2px}
 #try-label{position:absolute;top:.62em;left:.65em;color:var(--cream);background:var(--ink);box-shadow:none}
-#item-labels{position:absolute;bottom:8%;width:100%;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
-#item-labels span{font-size:1em}
-#try-keys{display:flex;align-items:center;background:#ffe4aa;border-top:3px solid;gap:.5em;padding:.33em .53em .55em;touch-action:none}
+#try-keys,#try-action,#item-labels{display:flex;align-items:center;background:#ffe4aa;border-top:3px solid;gap:.5em;padding:.33em .53em .55em;touch-action:none}
+#try-action,#item-labels{justify-content:space-around;padding:.42em .54em .58em}
+#try-action button,#item-labels button{font-size:1.02em;border-radius:.58em;min-height:2.36em;touch-action:none;-webkit-touch-callout:none}
+#practice-action{width:45%}
+#try-feedback{flex:1}
+#try-action kbd,#item-labels kbd{font-size:.79em;width:auto;padding:0 .27em;min-width:1.6em}
+#practice-action.pressed{translate:0 3px;box-shadow:none}
+#item-labels button{flex:1;gap:.29em}
+@media(max-width:470px),(max-height:540px) and (orientation:landscape){
+  #item-labels,#try-action{padding:.38em .35em .5em;gap:.32em}
+  #item-labels button,#try-action button{font-size:.92em;min-height:2.7em;border-width:2px}
+  #item-labels button{gap:.18em}
+  #try-feedback{font-size:.92em}
+  #practice-action{width:48%}
+}
 #try-keys .pair{padding:0;border:0;box-shadow:none;background:none;gap:.14em .38em}
 #try-keys .pair span{font-size:.7em}
 #try-keys button{font-size:1.31em;width:2em;height:1.8em;touch-action:none}

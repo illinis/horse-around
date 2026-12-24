@@ -4,7 +4,9 @@ import { model } from '../public/mesh.js'
 import { SoftwareScene } from '../public/software.js'
 import { drawTrack } from '../public/track.js'
 import { titleWorld } from '../public/world.js'
-import { fillRoster } from '../public/roster.js'
+import { coats, fillRoster } from '../public/roster.js'
+import { hat, hatNames } from '../public/hats.js'
+import { pony } from '../public/pony.js'
 import { createRace, DT, stepRace } from '../public/race.js'
 
 function scene() {
@@ -16,6 +18,25 @@ function scene() {
   s.resize(320,200)
   return s
 }
+
+test('all 16 horses use their own cached accessory in portraits and races',()=>{
+  assert.equal(coats.length,16)
+  assert.equal(new Set(coats.map(c=>c.name)).size,16)
+  assert.equal(new Set(coats.map(c=>c.base)).size,16)
+  assert.equal(new Set(hatNames).size,16)
+  const attachments=new Set()
+  for (const [color] of coats.entries()) {
+    const accessory=hat(color)
+    attachments.add(accessory)
+    assert.ok(accessory.data.length>0 && accessory.data.every(Number.isFinite))
+    for (const portrait of [true,false]) {
+      const drawn=[]
+      pony({push(){},pop(){},draw(mesh){drawn.push(mesh)}},color,0,null,false,false,portrait)
+      assert.ok(drawn.includes(accessory))
+    }
+  }
+  assert.equal(attachments.size,16)
+})
 
 test('perspective depth hides the farther surface in either drawing order',()=>{
   const s = scene()

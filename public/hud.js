@@ -1,4 +1,4 @@
-import { coats } from './roster.js'
+import { coats, displayName } from './roster.js'
 
 // Keep the examples and race dashboard on the same timing and warning rules.
 export function actionCue(h,next) {
@@ -34,7 +34,7 @@ export function addMarkers(bar,players,self) {
   bar.replaceChildren(...players.map((p,i)=>{
     const dot=document.createElement('i')
     dot.style.backgroundColor=coats[p.color].base
-    dot.title=p.name || 'You'
+    dot.title=displayName(p)
     if(i===self) dot.className='mine'
     return dot
   }))

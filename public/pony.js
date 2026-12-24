@@ -1,5 +1,6 @@
 import { model } from './mesh.js'
 import { coats } from './roster.js'
+import { hat } from './hats.js'
 
 const ink='#291b2a', white='#fff7df'
 const hoof = model(g=>{
@@ -59,8 +60,9 @@ function build(coat) {
       g.ball(.171*s,-.067,1.001,.067,.09,.044,'#532632',6,4)
       g.ball(.339*s,-.176,.886,.021,.022,.023,'#b95544',5,3)
       g.ball(.308*s,-.123,.934,.018,.021,.022,'#b95544',5,3)
-      g.rod(.19*s,.273,-.12,.343*s,.797,-.219,.126,.028,base,5)
-      g.rod(.215*s,.414,-.021,.32*s,.725,-.147,.063,.012,'#fa897c',5)
+      // Splay the ears to either side of the headgear.
+      g.rod(.19*s,.273,-.12,.491*s,.693,-.267,.126,.028,base,5)
+      g.rod(.273*s,.394,-.03,.451*s,.623,-.185,.063,.012,'#fa897c',5)
       g.box(.334*s,.457,.29,.218,.048,.074,hair,.16,.48*s,.24*s)
     }
     for(let i=-1;i<=1;i++) g.box(i*.129,.414,.143,.155,.152,.408,hair,.23,i*.285,.16)
@@ -97,9 +99,11 @@ export function pony(scene,color,t,h=null,hero=false,local=false,portrait=false)
   // Leave the head loose so it bobs independently of the torso.
   scene.push(0,.99,.919,.04*Math.cos(t*5)+fall*.54+(hero?.39:.04),hero?-.74+.055*Math.sin(2*t):.07*Math.sin(t*4),.067*Math.sin(3*t),hero?1.09:1)
   scene.draw(head)
+  const angle=color===0?1.14:color===4 || color===9 || color===15?-.32:0
+  scene.draw(hat(color),0,.48,.055,0,angle,.027*Math.sin(t*3.5+color))
   const blink=t%4.3<.09 || fall>.71
   for(const s of [-1,1]){
-    const yaw=(hero?.27*s-.29:.67*s)+.065*Math.sin(t*2)
+    const yaw=(hero||portrait?.27*s-.29:.67*s)+.065*Math.sin(t*2)
     scene.draw(eye,s*.296,.218,.314,s*.16,yaw,.05,1,blink?.095:1,1)
   }
   scene.draw(tongue,.03,-.462,.756,.44+.3*Math.sin(t*8),.56,.22)

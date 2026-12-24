@@ -13,7 +13,13 @@ With Node.js 22 or later, run `node server.js` and open [localhost:3000](http://
 
 ## Race
 
-Open **How to play** for 13 illustrated cards. Use the arrows or the topic list to jump between lessons. On cards 2–5, try the keys or touch buttons to take over the demo horse. The example resumes after a few seconds of inactivity.
+Open **How to play** for 13 illustrated cards. Use the arrows or the topic list to jump between lessons.
+
+- On cards 2–5, try the keys or touch buttons to take over the demo horse. The example resumes after a few seconds of inactivity.
+- On cards 6–9, the horse runs for you. Practice jumping, holding the brake for runners, sliding over oil and using a carrot. Each attempt repeats after you finish or fall.
+- On card 10, tap any item or press **E** to try the highlighted one against a practice rival.
+
+**Create match** and **Join lobby** both offer 16 named horses, each with a different hat or accessory. Enter a username to appear as **Alex (Biscuit)**, or leave it blank to use the horse’s name. If your horse is taken, the lobby assigns a free horse and shows you the new name.
 
 **Q** and **W** control the rear legs. **O** and **P** control the front. Hold a key to lift one hoof and release to push the horse forward. Touchscreens support multiple buttons at once.
 
