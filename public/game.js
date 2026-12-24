@@ -2,9 +2,10 @@ import { fit, drawTitle } from './title.js'
 import { coats, fillRoster } from './roster.js'
 import { Scene } from './mesh.js'
 import { titleWorld, portraits } from './world.js'
-import { pony } from './pony.js'
+import { createTutorial } from './tutorial.js'
 import { DT, createRace, stepRace, courseFor } from './race.js'
 import { drawTrack, ahead, place } from './track.js'
+import { actionCue, raceWarning, paintMeters, addMarkers, moveMarkers } from './hud.js'
 import { connect } from './lobby.js'
 import { unlock, setMuted, play } from './audio.js'
 
@@ -96,8 +97,13 @@ addEventListener('keydown',unlock)
 document.addEventListener('click',event=>{
   if (event.target.closest('button') && !event.target.closest('#deck')) play('click')
 })
-$('instructions').onclick = () => show('help','How to play')
-$('back').onclick = $('got-it').onclick = $('resume').onclick = back
+let tutorial
+$('instructions').onclick = () => {
+  show('help','How to play')
+  tutorial ??= createTutorial(Renderer,keys,reducedMotion,back)
+  tutorial.open(color)
+}
+$('back').onclick = $('resume').onclick = back
 modal.oncancel = e=>{ e.preventDefault(); back() }
 $('create').onclick = ()=>setup()
 $('enter-code').onclick = ()=>setup(true)
@@ -318,13 +324,7 @@ function beginRace() {
   $('actions').hidden=$('balance').hidden=state.settings.difficulty==='easy'
   $('brake').hidden=$('item').hidden=!hard
   $('warning').hidden=true
-  $('progress').replaceChildren(...state.players.map((p,i)=>{
-    const dot=document.createElement('i')
-    dot.style.backgroundColor=coats[p.color].base
-    dot.title=p.name
-    if(i===self) dot.className='mine'
-    return dot
-  }))
+  addMarkers($('progress'),state.players,self)
   previousItem=null
   usedUntil=0
   previousCue=''
@@ -451,9 +451,7 @@ const balanceDot=$('balance').querySelector('i')
 const itemText=$('item').querySelector('span')
 function dashboard(p,remaining) {
   const course=courseFor(state.settings.difficulty)
-  const next=course[p.next], gap=next ? next.x-p.x : Infinity
-  const jump=next?.type==='hurdle', brake=next?.type==='runner'||next?.type==='oil'
-  const cue=jump && gap<=3 && !p.jump ? 'jump' : brake && gap<=4 && !p.slide ? 'brake' : ''
+  const next=course[p.next], cue=actionCue(p,next)
   if(cue && cue!==previousCue && !fallen) play('cue')
   previousCue=cue
   $('jump').classList.toggle('cue',cue==='jump')
@@ -470,28 +468,15 @@ function dashboard(p,remaining) {
   $('item').classList.toggle('loaded',!!p.item)
   const label=p.item ? p.item[0].toUpperCase()+p.item.slice(1) : state.race.time<usedUntil?itemAction:'Item'
   if(itemText.textContent!==label) itemText.textContent=label
-  let warning=''
-  if(p.slide) warning='Sliding! Release brake'
-  else if(cue==='jump') warning='Jump now!'
-  else if(cue==='brake') warning=next.type==='runner'?'Runner! Hold brake':'Oil! Brake to slide'
-  else if(p.braking) warning='Release brake'
-  else if(p.effect && gap>5) warning={boost:'Carrot boost!',splat:'Pie hit!',dizzy:'Dizzy!'}[p.effect]
-  else if(gap<=8 && !p.jump) {
-    const label={runner:'Runner',oil:'Oil slick',hurdle:'Hurdle',box:'Item crate'}[next.type]
-    warning=label+' · '+Math.ceil(gap)+' m'
-  } else if(Math.abs(p.balance)>.42) warning=p.balance>0?'Too fast! Slow down':'Too slow! Speed up'
+  const warning=raceWarning(p,next,cue)
   $('warning').hidden=!warning || fallen || finished || state.phase==='countdown'
   $('warning').classList.toggle('cue',!!cue)
   write('warning',warning)
   const held=masks[0]&15
   const suggestion=held===9?'Next  W + O':held===6?'Next  Q + P':'Q + P then W + O'
   write('tip',finished?'Done · '+remaining+' s left':remaining<=8?remaining+' s left!':suggestion)
-  rhythmFill.style.transform='scaleX('+p.rhythm+')'
-  rhythmFill.classList.toggle('good',p.rhythm>=.84)
-  balanceDot.style.left=(50+p.balance*49)+'%'
-  for(const [i,h] of state.race.horses.entries()) {
-    $('progress').children[i].style.left=h.x+'%'
-  }
+  paintMeters(rhythmFill,balanceDot,p)
+  moveMarkers($('progress'),state.race.horses)
 }
 function hud() {
   const {time,horses,deadline} = state.race
@@ -514,30 +499,6 @@ function hud() {
   dashboard(p,remaining)
 }
 
-const demo = createRace([{}])
-let preview
-const keycaps = document.querySelectorAll('#chords kbd')
-const demoMask = [9]
-function howTo(t) {
-  if(!preview) {
-    preview=new Renderer($('practice'))
-    preview.resize(420,270)
-  }
-  const first = Math.floor(t*1.8)%2===0
-  demoMask[0] = first?9:6
-  keycaps.forEach((key,i)=>key.classList.toggle('active',(i<2)===first))
-  stepRace(demo,DT,demoMask)
-  stepRace(demo,DT,demoMask)
-  const h=demo.horses[0]
-  if(h.x>90) h.x=0
-  demo.time=0
-  preview.camera([0,1.9,8],[0,1.52,0],3.76,.47,.51)
-  preview.push(0,0,0,0,1.05)
-  pony(preview,0,t,h,false,true)
-  preview.pop()
-  preview.flush?.()
-}
-
 function frame(now) {
   const elapsed = Math.min(.25,Math.max(0,(now-frameTime)/1000))
   frameTime=now
@@ -552,7 +513,7 @@ function frame(now) {
     }
   } else if (now-lastPaint>=32) {
     lastPaint=now
-    if(view==='help') howTo(t)
+    if(view==='help') tutorial.frame(now)
     if(!modal.open && !reducedMotion.matches) titleWorld(scene,t)
   }
   requestAnimationFrame(frame)

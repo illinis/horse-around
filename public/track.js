@@ -134,7 +134,9 @@ function countryside(scene,edge,z) {
   }
 }
 
-function obstacles(scene,course,x,h,t,focus) {
+export { laneSurface, side, shadow, grass }
+
+export function obstacles(scene,course,x,h,t,focus) {
   for(let index=0;index<course.length;index++) {
     const {type,x:at}=course[index], gap=at-h.x
     if(at-focus>40 || at-focus< -5) continue

@@ -34,7 +34,7 @@
   <section id="track" hidden aria-label="Race">
     <button id="quit" class="icon" aria-label="Leave race" title="Leave race"><svg><use href="#close"/></svg></button>
     <div id="tally"><span id="position"></span><span id="distance"></span><span id="speed"></span><span id="time"></span></div>
-    <div id="progress" aria-hidden="true"></div>
+    <div id="progress" class="progress" aria-hidden="true"></div>
     <strong id="call"></strong>
     <div id="warning" role="status" hidden></div>
     <div id="deck">
@@ -47,8 +47,8 @@
         <div class="pair"><span>Rear legs</span><button aria-label="Rear left" data-bit="1">Q</button><button aria-label="Rear right" data-bit="2">W</button></div>
         <div id="meters">
           <div id="tip">Q + P then W + O</div>
-          <div id="rhythm"><div></div></div>
-          <div id="balance"><span>Balance</span><div><i></i></div></div>
+          <div id="rhythm" class="rhythm"><div></div></div>
+          <div id="balance" class="balance"><span>Balance</span><div><i></i></div></div>
         </div>
         <div class="pair"><span>Front legs</span><button aria-label="Front left" data-bit="4">O</button><button aria-label="Front right" data-bit="8">P</button></div>
       </div>
@@ -62,13 +62,39 @@
     <button class="icon" id="back" aria-label="Close"><svg><use href="#close"/></svg></button>
     <h2 id="heading"></h2>
     <section id="help" hidden>
-      <div class="demo"><canvas id="practice" width="480" height="300"></canvas></div>
-      <div id="chords"><kbd>Q</kbd> + <kbd>P</kbd> <span>then</span> <kbd>W</kbd> + <kbd>O</kbd></div>
-      <p>Hold a pair to lift two legs. Release to push off and switch to the other pair. First to 100 m wins!</p>
-      <p>Switch when the bar reaches green. On Medium and Hard the beat gets faster. Miss too often and you’ll topple.</p>
-      <p><b>Medium</b> · Press Space to jump at the gold cue.</p>
-      <p><b>Hard</b> · Hold Shift to stop for runners or slide over oil. Press E to use a crate item. Pies slow rivals, bells throw them off balance and carrots boost speed.</p>
-      <button class="action gold" id="got-it">Got it!</button>
+      <button id="topics" class="icon" aria-expanded="false" aria-label="All topics" aria-controls="topic-list" title="All topics">
+        <svg viewBox="0 0 24 24"><path d="M3 5h.1M9 5h12M3 12h.1M9 12h12M3 19h.1M9 19h12"/></svg>
+      </button>
+      <nav id="topic-list" aria-label="Tutorial topics" hidden></nav>
+      <article id="lesson">
+        <div id="example">
+          <div id="stage">
+            <canvas id="practice" aria-hidden="true"></canvas>
+            <span id="try-label" hidden></span>
+            <span id="example-cue" hidden></span>
+            <div id="example-progress" class="progress" aria-hidden="true" hidden></div>
+            <div id="item-labels" hidden><span>Pie</span><span>Bell</span><span>Carrot</span></div>
+          </div>
+          <div id="try-keys" hidden>
+            <div class="pair"><span>Rear legs</span><button aria-label="Rear left" data-bit="1">Q</button><button aria-label="Rear right" data-bit="2">W</button></div>
+            <div id="try-meters">
+              <div id="try-tip"></div>
+              <div class="rhythm"><div></div></div>
+              <div class="balance"><span>Balance</span><div><i></i></div></div>
+            </div>
+            <div class="pair"><span>Front legs</span><button aria-label="Front left" data-bit="4">O</button><button aria-label="Front right" data-bit="8">P</button></div>
+          </div>
+        </div>
+        <div id="lesson-copy" aria-live="polite" aria-atomic="true">
+          <div id="lesson-header"><h3 id="lesson-title"></h3><span id="lesson-level"></span></div>
+          <p id="lesson-body"></p>
+        </div>
+      </article>
+      <nav id="lesson-nav" aria-label="Tutorial cards">
+        <button class="action" id="previous"><svg><use href="#arrow"/></svg>Back</button>
+        <span id="lesson-count"></span>
+        <button class="action gold" id="next"><span>Next</span><svg><use href="#arrow"/></svg></button>
+      </nav>
     </section>
     <section id="setup" hidden>
       <div id="details">

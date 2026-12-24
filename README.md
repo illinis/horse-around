@@ -13,7 +13,9 @@ With Node.js 22 or later, run `node server.js` and open [localhost:3000](http://
 
 ## Race
 
-Hold **Q** and **W** for the rear legs and **O** and **P** for the front. Each key lifts one hoof. Releasing it pushes the horse forward. Touchscreens support multiple buttons at once.
+Open **How to play** for 13 illustrated cards. Use the arrows or the topic list to jump between lessons. On cards 2–5, try the keys or touch buttons to take over the demo horse. The example resumes after a few seconds of inactivity.
+
+**Q** and **W** control the rear legs. **O** and **P** control the front. Hold a key to lift one hoof and release to push the horse forward. Touchscreens support multiple buttons at once.
 
 Look for your red scarf. Alternate **Q + P** with **W + O** when the timing bar reaches green. Lifting too many legs together can land you on your nose.
 

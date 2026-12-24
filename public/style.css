@@ -84,11 +84,8 @@ li canvas{width:2.6em}
 li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;flex:1}
 li small{color:#70473a}
 li.empty{border:2px dashed #d6b98b;background:none;color:#997668;justify-content:center}
-#practice{width:min(100%,38dvh);margin:auto}
-#chords{display:flex;justify-content:center;align-items:center;gap:.35em}
-#chords span{margin:0 .34em}
 kbd{display:inline-grid;place-items:center;width:1.8em;height:1.8em;background:#fffef7;border:2px solid;border-radius:.44em;box-shadow:0 2px var(--ink);font:1.16em Lilita,sans-serif}
-kbd.active,.pair button.pressed,.pair button.pressed:hover{background:var(--gold)}
+.pair button.pressed,.pair button.pressed:hover{background:var(--gold)}
 #error{margin-top:.8em;color:#ab3627}
 #notice{position:fixed;bottom:3vh;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:.68em 1em;border-radius:1em;text-align:center;pointer-events:none}
 @media(max-aspect-ratio: 94/100) {
@@ -111,7 +108,6 @@ kbd.active,.pair button.pressed,.pair button.pressed:hover{background:var(--gold
   dialog section,#new-game,#join-game{gap:.64em}
   #back{right:.45em;top:.45em;width:1.75em;height:1.75em}
   h2{font-size:1.78em}
-  #practice{width:32dvh}
   #picker{padding:0;justify-content:center}
   #picker button{width:18%}
   li{min-height:2.1em}
@@ -163,9 +159,6 @@ legend{text-align:left;padding:0 0 .34em}
 #ranks,#seats{max-height:42dvh;overflow:auto;padding-right:.15em}
 #ranks:has(li:nth-child(5)) li,#seats:has(li:nth-child(5)) li{font-size:.88em}
 #summary{background:#ffe9ac;padding:.4em;border-radius:.5em;text-transform:capitalize}
-#practice{width:min(100%,28dvh)}
-#help{font-size:.9em;gap:.7em}
-#help b{font-weight:400;color:#ad4423}
 @media(max-width:640px){
   #details{flex-direction:column;gap:.68em}
   #rider,#options{flex-basis:auto;gap:.72em}
@@ -186,10 +179,10 @@ legend{text-align:left;padding:0 0 .34em}
 }
 /* Race dashboard */
 #speed{border-left:2px solid #dec18b}
-#progress{position:absolute;left:50%;transform:translateX(-50%);width:min(41vw,540px);height:10px;
+.progress{position:absolute;left:50%;transform:translateX(-50%);width:min(41vw,540px);height:10px;
   background:#fff5d4;border:2.5px solid;border-radius:9px;top:calc(var(--pad) + var(--icon) + 15px)}
-#progress i{position:absolute;top:50%;left:0;translate:-50% -50%;width:15px;height:15px;border-radius:50%;border:2px solid}
-#progress i.mine{width:21px;height:21px;z-index:2;box-shadow:0 0 0 3px var(--gold);border-width:3px}
+.progress i{position:absolute;top:50%;left:0;translate:-50% -50%;width:15px;height:15px;border-radius:50%;border:2px solid}
+.progress i.mine{width:21px;height:21px;z-index:2;box-shadow:0 0 0 3px var(--gold);border-width:3px}
 #call{top:39%;z-index:1}
 #warning{position:absolute;top:22%;left:50%;translate:-50% 0;font-size:clamp(17px,3.3dvh,36px);
   background:var(--cream);padding:.32em .84em;border:3px solid;border-radius:.7em;box-shadow:0 3px var(--ink);white-space:nowrap}
@@ -201,13 +194,13 @@ legend{text-align:left;padding:0 0 .34em}
 #meters,.pair,#actions button{background:var(--cream);border:3px solid;border-radius:1em;box-shadow:0 .19em var(--ink)}
 #meters{width:13.2em;display:grid;gap:.38em;padding:.65em .85em;text-align:center}
 #tip{font-size:1.07em}
-#rhythm,#balance div{height:.96em;border:2px solid;border-radius:.45em;position:relative;background:linear-gradient(90deg,#ead9bb 84%,#73cf50 84%)}
-#rhythm div{border-radius:1em;position:absolute;inset:0;background:#ffbd29;transform-origin:left;transform:scaleX(0)}
-#rhythm div.good{background:#7bd153}
-#rhythm:after{content:"";position:absolute;left:84%;height:100%;top:0;border-left:2px solid}
-#balance{display:flex;align-items:center;gap:.54em;font-size:.82em}
-#balance div{flex:1;background:linear-gradient(90deg,#ff7558,#ffce5e 24%,#8fd364 43% 57%,#ffce5e 76%,#ff7558)}
-#balance i{position:absolute;top:50%;left:50%;width:.67em;height:1.32em;translate:-50% -50%;border:2px solid var(--ink);background:#fff;border-radius:.5em}
+.rhythm,.balance div{height:.96em;border:2px solid;border-radius:.45em;position:relative;background:linear-gradient(90deg,#ead9bb 84%,#73cf50 84%)}
+.rhythm div{border-radius:1em;position:absolute;inset:0;background:#ffbd29;transform-origin:left;transform:scaleX(0)}
+.rhythm div.good{background:#7bd153}
+.rhythm:after{content:"";position:absolute;left:84%;height:100%;top:0;border-left:2px solid}
+.balance{display:flex;align-items:center;gap:.54em;font-size:.82em}
+.balance div{flex:1;background:linear-gradient(90deg,#ff7558,#ffce5e 24%,#8fd364 43% 57%,#ffce5e 76%,#ff7558)}
+.balance i{position:absolute;top:50%;left:50%;width:.67em;height:1.32em;translate:-50% -50%;border:2px solid var(--ink);background:#fff;border-radius:.5em}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:.26em .48em;justify-items:center;padding:.44em .55em .65em}
 .pair span{grid-column:1/3;text-transform:uppercase;font-size:.79em;letter-spacing:.075em}
 .pair button{font-size:1.65em;width:1.91em;height:1.74em;border-radius:.38em;background:#fffef7}
@@ -245,4 +238,91 @@ legend{text-align:left;padding:0 0 .34em}
   #warning{top:18%;font-size:4.2dvh}
   #actions button{padding:.21em .68em}
   .pair button{width:2.21em}
+}
+
+/* How to play */
+dialog:has(#help:not([hidden])){
+  width:min(30em,calc(100% - 20px));font-size:clamp(15px,min(4.7vw,2.8dvh),22px);
+  padding:.86em 1.14em 1.16em;
+}
+#modal:has(#help:not([hidden])) #back,#topics{
+  position:absolute;width:2.05em;height:2.05em;top:.89em;box-shadow:none;border-width:2.5px
+}
+#modal:has(#help:not([hidden])) #back{right:1.05em}
+#topics{left:1.05em}
+#help{gap:.8em;margin-top:.62em}
+#help b{font-weight:400;color:#ad4423}
+#lesson{display:grid;gap:.76em;min-width:0}
+#example{
+  display:flex;flex-direction:column;overflow:hidden;height:12.4em;border:3px solid;
+  background:linear-gradient(#66ceff,#caefff 76%,#fff5c7);border-radius:1em
+}
+#stage{flex:1;position:relative}
+#practice{position:absolute;inset:0;width:100%;height:100%}
+#example-cue,#try-label,#item-labels span,#lesson-level:not(:empty){
+  display:block;font-size:.85em;padding:.22em .64em;white-space:pre;background:var(--cream);
+  border:2px solid var(--ink);border-radius:.64em;box-shadow:0 2px var(--ink)
+}
+#example-cue{position:absolute;top:.58em;left:50%;translate:-50%}
+#example-cue.gold{background:var(--gold)}
+#example-progress{top:2.66em;width:70%;height:.45em;border-width:2px}
+#example-progress i{width:.62em;height:.62em}
+#example-progress .mine{width:.81em;height:.81em;box-shadow:0 0 0 2px var(--gold);border-width:2px}
+#try-label{position:absolute;top:.62em;left:.65em;color:var(--cream);background:var(--ink);box-shadow:none}
+#item-labels{position:absolute;bottom:8%;width:100%;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
+#item-labels span{font-size:1em}
+#try-keys{display:flex;align-items:center;background:#ffe4aa;border-top:3px solid;gap:.5em;padding:.33em .53em .55em;touch-action:none}
+#try-keys .pair{padding:0;border:0;box-shadow:none;background:none;gap:.14em .38em}
+#try-keys .pair span{font-size:.7em}
+#try-keys button{font-size:1.31em;width:2em;height:1.8em;touch-action:none}
+#try-meters{flex:1;display:grid;gap:.25em;font-size:.92em}
+#try-meters .balance{font-size:.77em}
+#lesson-copy{text-align:left;padding:0 .15em}
+#lesson-header{display:flex;align-items:center;justify-content:space-between;gap:.3em;margin-bottom:.33em}
+#lesson-title{margin:0;font:normal 1.54em/1 Lucky,Impact,sans-serif;padding-top:.14em}
+#lesson-level:not(:empty){background:#ffe5b4;color:#813921;border:0;box-shadow:none}
+#lesson-body{min-height:6.3em;text-wrap:pretty}
+#lesson-nav{display:flex;align-items:center;justify-content:space-between}
+#lesson-nav button{font-size:1.14em;min-width:6.15em}
+#previous svg{rotate:180deg}
+#lesson-count{color:#73402d;font-size:1.08em}
+#topic-list{display:grid;grid-template-columns:1fr 1fr;gap:.58em}
+#topic-list button{
+  text-align:left;justify-content:start;border-radius:.7em;min-height:3.33em;
+  padding:.34em .55em .5em;font-size:.95em;line-height:1.06
+}
+#topic-list button[aria-current=true]{background:var(--gold);--lip:#ef9d1f}
+#topic-list span{background:var(--ink);color:var(--cream);border-radius:50%;width:1.7em;line-height:1.7em;flex:none;text-align:center;font-size:.91em}
+@media(max-width:530px){
+  dialog:has(#help:not([hidden])){padding:.82em .73em 1.15em}
+  #modal:has(#help:not([hidden])) h2{font-size:1.76em}
+  #modal:has(#help:not([hidden])) #back{right:.64em;top:.73em}
+  #topics{left:.64em;top:.73em}
+  #lesson-header{flex-wrap:wrap}
+  #lesson-title{font-size:1.31em}
+  #lesson-level:not(:empty){font-size:.75em}
+  #lesson-body{min-height:7.56em}
+  #lesson-nav button{font-size:1.04em}
+  #topic-list{gap:.49em}
+  #topic-list button{font-size:.86em;padding:.2em .25em .45em;min-height:3.84em}
+}
+@media(max-width:480px), (max-height:540px) and (orientation:landscape){
+  #try-keys{padding:.36em .34em .55em;gap:.36em}
+  #try-keys .pair{gap:.2em .22em}
+  #try-keys button{font-size:1.21em;width:1.92em;height:1.97em}
+  #try-meters{font-size:.78em}
+  #try-meters .balance span{display:none}
+}
+@media(max-height:540px) and (min-width:530px){
+  dialog:has(#help:not([hidden])){width:min(44em,calc(100% - 20px));font-size:clamp(13px,min(2.4vw,4.45dvh),20px);padding:.6em .92em .89em}
+  #modal:has(#help:not([hidden])) h2{font-size:1.8em}
+  #modal:has(#help:not([hidden])) #back,#topics{top:.56em}
+  #lesson{grid-template-columns:1.15fr 1fr;align-items:center}
+  #example{height:11.55em}
+  #lesson-title{font-size:1.3em}
+  #lesson-header{flex-wrap:wrap}
+  #lesson-level:not(:empty){font-size:.78em}
+  #topic-list{grid-template-columns:repeat(3,1fr)}
+  #topic-list button{min-height:2.8em}
+  #lesson-nav button{font-size:1em}
 }
