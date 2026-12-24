@@ -15,22 +15,23 @@ async function post(action, body) {
 export async function connect(player, code, onState, onDisconnect, onStatus) {
   const {token,id,code:room} = await post(code ? 'join' : 'create',{...player,code})
   const stream = new EventSource('/api/events?token='+token)
-  let seq = 0, pending, lostTimer, mask = 0, sent = 0
+  let seq = 0, pending, lostTimer, mask = 0, sent = 0, taps = 0
   function send() {
     pending = null
     sent = mask
-    post('input',{token,mask,seq:++seq}).catch(() => {
+    post('input',{token,mask,seq:++seq,taps}).catch(() => {
       if (stream.readyState === EventSource.OPEN && !pending && mask===sent) {
         pending = setTimeout(send,300)
       }
     })
+    taps=0
   }
   stream.onmessage = event => {
     const next = JSON.parse(event.data)
     if (next.phase==='lobby' || next.phase==='results') {
       clearTimeout(pending)
       pending = null
-      sent = mask = 0
+      sent = mask = taps = 0
     }
     onState(next)
   }
@@ -53,6 +54,7 @@ export async function connect(player, code, onState, onDisconnect, onStatus) {
     url:new URL('?room='+room,location.href).href,
     act:(action, data)=>post(action,{...data,token}),
     input(value) {
+      taps |= value & ~mask & 80
       mask = value
       // Coalesce key chords occurring in the same frame.
       if (document.hidden) {

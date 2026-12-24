@@ -22,9 +22,12 @@ async function fixture(t) {
     if (status !== 200) assert.ok(result.error);
     return result;
   }
-  async function watch({ token }) {
-    const res = await fetch(url + '/api/events?token=' + token, { signal: AbortSignal.timeout(8000) });
+  async function watch({ token }, encoding = 'gzip') {
+    const res = await fetch(url + '/api/events?token=' + token, {
+      signal: AbortSignal.timeout(12000), headers: { 'Accept-Encoding': encoding },
+    });
     assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-encoding'), encoding === 'gzip' ? 'gzip' : null);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     return async function next(match = () => true) {
@@ -59,7 +62,7 @@ test('assets are compressed, revalidated and confined to public/', async t => {
   assert.equal((await fetch(url + '/%2e%2e%2fserver.js')).status, 404);
 });
 
-test('four seats, unique colors, guest permissions, host migration and room cleanup', async t => {
+test('default settings, unique colors, guest permissions, host migration and room cleanup', async t => {
   const { url, post, watch } = await fixture(t);
   await post('create', { name: '  ' }, 400);
   const host = await post('create', { name: 'Host', color: 1 });
@@ -72,11 +75,12 @@ test('four seats, unique colors, guest permissions, host migration and room clea
   const third = await post('join', { name: 'Biscuit', autoName: true, code: host.code, color: 0 });
   const fourth = await post('join', { name: 'Four', code: host.code, color: 3 });
   const state = await next(s => s.players.length === 4);
+  assert.deepEqual(state.settings, { count: 4, difficulty: 'easy', mode: 'race' });
   assert.deepEqual(state.players.map(p => p.color), [1, 0, 2, 3]);
   assert.deepEqual(state.players.map(p => p.name), ['Host', 'Guest', 'Butter', 'Four']);
   assert.ok(!JSON.stringify(state).includes('token'));
   await post('join', { name: 'Extra', code: host.code }, 409);
-  const updates = await watch(guest);
+  const updates = await watch(guest, 'identity');
   await post('leave', host);
   const moved = await updates(s => s.host === guest.id);
   assert.equal(moved.players.length, 3);
@@ -84,6 +88,99 @@ test('four seats, unique colors, guest permissions, host migration and room clea
   assert.equal((await fetch(url + '/api/events?token=' + host.token)).status, 401);
   for (const player of [guest, third, fourth]) await post('leave', player);
   await post('join', { name: 'Late', code: host.code }, 404);
+});
+
+test('the host sets the field size and all sixteen seats can be human', async t => {
+  const { post, watch } = await fixture(t);
+  for (const settings of [null, [], { count: 3 }, { count: 17 }, { count: 5.5 },
+    { count: '4' }, { difficulty: 'expert' }, { mode: 'unknown' }]) {
+    await post('create', { name: 'Host', settings }, 400);
+  }
+  const settings = { count: 16, difficulty: 'medium', mode: 'race' };
+  const host = await post('create', { name: 'Host', settings });
+  const next = await watch(host);
+  const guests = [];
+  for (let i = 1; i < 16; i++) {
+    const guest = await post('join', {
+      code: host.code, name: 'Biscuit', color: 0, autoName: true, settings: { count: 4 },
+    });
+    guests.push(await watch(guest));
+    await post('ready', { ...guest, ready: true });
+  }
+  await post('join', { name: 'Extra', code: host.code }, 409);
+  await post('start', host);
+  const state = await next(s => s.phase === 'countdown');
+  for (const updates of guests) assert.deepEqual(await updates(s => s.phase === 'countdown'), state);
+  assert.deepEqual(state.settings, settings);
+  assert.equal(state.players.length, 16);
+  assert.equal(state.race.horses.length, 16);
+  assert.equal(state.players.some(p => p.bot), false);
+  assert.equal(new Set(state.players.map(p => p.color)).size, 16);
+  assert.equal(new Set(state.players.map(p => p.name)).size, 16);
+});
+
+test('hard mode fills empty seats with bots and preserves taps between simulation ticks', async t => {
+  const { post, watch, advance } = await fixture(t);
+  const settings = { count: 16, difficulty: 'hard', mode: 'race' };
+  const host = await post('create', { name: 'Host', color: 3, settings });
+  const guest = await post('join', { name: 'Guest', code: host.code, color: 1 });
+  const next = await watch(host);
+  const lobby = await next();
+  assert.deepEqual(lobby.settings, settings);
+  assert.equal(lobby.players.length, 2);
+  await post('ready', { ...guest, ready: true });
+  await post('start', host);
+  const countdown = await next(s => s.phase === 'countdown');
+  assert.equal(countdown.players.length, 16);
+  assert.equal(countdown.players.filter(p => p.bot).length, 14);
+  assert.equal(new Set(countdown.players.map(p => p.color)).size, 16);
+  advance(3100);
+  await next(s => s.phase === 'racing');
+  await post('input', { ...host, mask: 16 });
+  await post('input', { ...host, mask: 0 });
+  await post('input', { ...guest, mask: 32, taps: 64 });
+  advance(200);
+  const state = await next(s => s.race.time > 0.25);
+  assert.deepEqual(state.settings, settings);
+  assert.equal(state.race.horses.length, 16);
+  const [one, two] = state.race.horses;
+  assert.ok(one.jump > 0);
+  assert.equal(two.braking, true);
+  for (const key of ['balance', 'rhythm', 'beat', 'slide', 'effectTime', 'next']) {
+    assert.ok(Number.isFinite(one[key]), key);
+  }
+  assert.equal(one.item, null);
+  assert.equal(one.effect, null);
+  await post('input', { ...host, mask: 127 });
+  await post('input', { ...host, mask: 0, taps: 32 }, 400);
+  await post('leave', host);
+  await post('leave', guest);
+  await post('join', { code: host.code, name: 'Late' }, 404);
+});
+
+test('a coalesced use-item press consumes the pickup and broadcasts its effect', async t => {
+  const { post, watch, advance } = await fixture(t);
+  const host = await post('create', { name: 'Host', settings: { difficulty: 'hard' } });
+  const next = await watch(host);
+  // Other riders stay still, so only the host can collect a power-up.
+  for (let i = 1; i <= 3; i++) {
+    const guest = await post('join', { code: host.code, name: 'Guest ' + i });
+    await post('ready', { ...guest, ready: true });
+  }
+  await post('start', host);
+  advance(3000);
+  let state = await next(s => s.phase === 'racing');
+  for (let i = 0; i < 20 && !state.race.horses[0].item; i++) {
+    await post('input', { ...host, mask: i % 2 ? 6 : 9 });
+    advance(state.race.horses[0].beat * 1000);
+    state = await next(s => s.race.time > state.race.time);
+  }
+  assert.ok(state.race.horses[0].item);
+  await post('input', { ...host, mask: 0, taps: 64 });
+  advance(100);
+  const { race } = await next(s => s.race.time > state.race.time);
+  assert.equal(race.horses[0].item, null);
+  assert.equal(race.horses.filter(h => h.effect && h.effectTime > 0).length, 1);
 });
 
 test('online race preserves lane order and applies only the latest mask for each rider', async t => {
@@ -96,9 +193,10 @@ test('online race preserves lane order and applies only the latest mask for each
   await post('start', host);
   const countdown = await next(s => s.phase === 'countdown');
   assert.equal(countdown.remaining, 3);
+  assert.equal(countdown.players.filter(p => p.bot).length, 2);
   assert.deepEqual(countdown, await other(s => s.phase === 'countdown'));
   await post('join', { code: host.code, name: 'Late' }, 409);
-  await post('input', { ...guest, mask: 16 }, 400);
+  await post('input', { ...guest, mask: 128 }, 400);
   await post('input', { ...guest, mask: 9, seq: 2 });
   await post('input', { ...guest, mask: 0, seq: 1 });
   advance(3450);
@@ -119,7 +217,8 @@ test('online race preserves lane order and applies only the latest mask for each
     current = (await next(s => s.race.time > current.time + 0.3)).race;
   }
   assert.ok(current.horses[1].finish > 0);
-  assert.ok(Math.abs(current.deadline - current.horses[1].finish - 12) < 0.001);
+  const winner = Math.min(...current.horses.map(h => h.finish ?? Infinity));
+  assert.ok(Math.abs(current.deadline - winner - 12) < 0.001);
   advance(13000);
   const results = await next(s => s.phase === 'results');
   assert.equal(results.race.done, true);
@@ -149,5 +248,5 @@ test('leaving during countdown cancels the start, leaving during play keeps othe
   await post('leave', replacement);
   const state = await next(s => s.players[1].left);
   assert.equal(state.phase, 'racing');
-  assert.equal(state.race.horses.length, 2);
+  assert.equal(state.race.horses.length, 4);
 });

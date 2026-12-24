@@ -30,17 +30,28 @@
       <button class="action gold" id="create"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3L21 12 5 21Z"/></svg>Create match</button>
       <button class="action" id="instructions"><span class="question">?</span>How to play</button>
     </section>
-    <canvas id="mascot" aria-label="A bucktoothed horse galloping with its tongue out"></canvas>
   </main>
   <section id="track" hidden aria-label="Race">
-    <canvas id="runners"></canvas>
     <button id="quit" class="icon" aria-label="Leave race" title="Leave race"><svg><use href="#close"/></svg></button>
-    <div id="tally"><span id="position"></span><span id="distance"></span><span id="time"></span></div>
+    <div id="tally"><span id="position"></span><span id="distance"></span><span id="speed"></span><span id="time"></span></div>
+    <div id="progress" aria-hidden="true"></div>
     <strong id="call"></strong>
-    <div id="keys">
-      <div class="pair"><span>Rear legs</span><button aria-label="Rear left">Q</button><button aria-label="Rear right">W</button></div>
-      <div id="tip">Alternate Q + P <br>and W + O</div>
-      <div class="pair"><span>Front legs</span><button aria-label="Front left">O</button><button aria-label="Front right">P</button></div>
+    <div id="warning" role="status" hidden></div>
+    <div id="deck">
+      <div id="actions">
+        <button id="brake" data-bit="32">Brake <kbd>Shift</kbd></button>
+        <button id="jump" data-bit="16">Jump <kbd>Space</kbd></button>
+        <button id="item" data-bit="64"><span>Item</span> <kbd>E</kbd></button>
+      </div>
+      <div id="keys">
+        <div class="pair"><span>Rear legs</span><button aria-label="Rear left" data-bit="1">Q</button><button aria-label="Rear right" data-bit="2">W</button></div>
+        <div id="meters">
+          <div id="tip">Q + P then W + O</div>
+          <div id="rhythm"><div></div></div>
+          <div id="balance"><span>Balance</span><div><i></i></div></div>
+        </div>
+        <div class="pair"><span>Front legs</span><button aria-label="Front left" data-bit="4">O</button><button aria-label="Front right" data-bit="8">P</button></div>
+      </div>
     </div>
   </section>
   <aside id="tools">
@@ -51,20 +62,44 @@
     <button class="icon" id="back" aria-label="Close"><svg><use href="#close"/></svg></button>
     <h2 id="heading"></h2>
     <section id="help" hidden>
-      <p>First horse to 100 m wins!</p>
-      <div class="demo"><canvas id="practice" width="640" height="410"></canvas></div>
-      <p>Hold a key or button to lift a leg. Release to push off.</p>
+      <div class="demo"><canvas id="practice" width="480" height="300"></canvas></div>
       <div id="chords"><kbd>Q</kbd> + <kbd>P</kbd> <span>then</span> <kbd>W</kbd> + <kbd>O</kbd></div>
-      <p>Switch pairs about twice a second. Lift too many legs and you’ll eat dirt.</p>
+      <p>Hold a pair to lift two legs. Release to push off and switch to the other pair. First to 100 m wins!</p>
+      <p>Switch when the bar reaches green. On Medium and Hard the beat gets faster. Miss too often and you’ll topple.</p>
+      <p><b>Medium</b> · Press Space to jump at the gold cue.</p>
+      <p><b>Hard</b> · Hold Shift to stop for runners or slide over oil. Press E to use a crate item. Pies slow rivals, bells throw them off balance and carrots boost speed.</p>
       <button class="action gold" id="got-it">Got it!</button>
     </section>
     <section id="setup" hidden>
-      <div id="picker" role="group" aria-label="Choose a horse"></div>
-      <label for="name">Your name</label>
-      <input id="name" maxlength="16" autocomplete="off" placeholder="Biscuit">
+      <div id="details">
+        <div id="rider">
+          <label for="name">Your name</label>
+          <input id="name" maxlength="16" autocomplete="off" placeholder="Biscuit">
+          <div id="picker" role="group" aria-label="Choose a horse"></div>
+        </div>
+        <div id="options">
+          <label for="mode">Game mode</label>
+          <select id="mode"><option value="race">100 m race</option></select>
+          <label for="count">Number of horses</label>
+          <div id="count-field">
+            <button id="fewer" aria-label="Fewer horses">−</button>
+            <input id="count" type="number" min="4" max="16" step="1" inputmode="numeric" value="4">
+            <button id="more" aria-label="More horses">+</button>
+          </div>
+          <fieldset>
+            <legend>Difficulty</legend>
+            <div class="modes">
+              <label><input type="radio" name="difficulty" value="easy" checked>Easy</label>
+              <label><input type="radio" name="difficulty" value="medium">Medium</label>
+              <label><input type="radio" name="difficulty" value="hard">Hard</label>
+            </div>
+          </fieldset>
+          <p id="description">Flat track. Find your rhythm.</p>
+        </div>
+      </div>
       <div id="new-game">
-        <button class="action gold" id="solo"><svg><use href="#bots"/></svg>Race bots</button>
-        <button class="action" id="friends"><svg><use href="#group"/></svg>Host a lobby</button>
+        <div id="modes"><button class="action gold" id="solo"><svg><use href="#bots"/></svg>Race bots</button>
+        <button class="action" id="friends"><svg><use href="#group"/></svg>Host a lobby</button></div>
         <button class="text" id="enter-code">Join with a code</button>
       </div>
       <div id="join-game" hidden>
@@ -76,6 +111,7 @@
     <section id="room" hidden>
       <div id="invite"><strong id="room-code"></strong><button class="action gold" id="share"><svg><use href="#link"/></svg><span>Copy link</span></button></div>
       <input id="url" readonly hidden aria-label="Lobby link">
+      <p id="summary"></p>
       <ol id="seats"></ol>
       <p id="waiting"></p>
       <button id="ready" class="action gold"></button>

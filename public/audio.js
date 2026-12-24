@@ -46,6 +46,20 @@ export function play(name) {
   if (muted || !context || context.state === 'closed') return
   const t = context.currentTime
   switch (name) {
+    case 'jump':
+      note(t,.25,218,.074,'triangle',820)
+      break
+    case 'cue':
+      note(t,.12,720,.09)
+      note(t+.09,.15,960,.08)
+      break
+    case 'pickup':
+      note(t,.18,660,.1)
+      note(t+.08,.24,988,.09)
+      break
+    case 'use':
+      note(t,.31,850,.11,'triangle',165)
+      break
     case 'click':
       note(t, 0.09, 420, 0.12, 'sine', 830)
       break
